@@ -63,15 +63,9 @@ def test_spdx_matches_expected_shape() -> None:
     assert document["SPDXID"] == "SPDXRef-DOCUMENT"
     assert document["creationInfo"]["created"] == "2026-10-24T00:00:00Z"
     assert any(p["SPDXID"] != "SPDXRef-DOCUMENT" for p in document["packages"])
-    described = [
-        r
-        for r in document["relationships"]
-        if r["relationshipType"] == "DESCRIBES"
-    ]
+    described = [r for r in document["relationships"] if r["relationshipType"] == "DESCRIBES"]
     assert len(described) == 1
-    assert described[0]["relatedSpdxElement"] in {
-        p["SPDXID"] for p in document["packages"]
-    }
+    assert described[0]["relatedSpdxElement"] in {p["SPDXID"] for p in document["packages"]}
 
 
 def test_spdx_is_deterministic_and_relationships_resolve() -> None:
@@ -84,5 +78,8 @@ def test_spdx_is_deterministic_and_relationships_resolve() -> None:
     document = build_spdx(scan)
     ids = {p["SPDXID"] for p in document["packages"]}
     for relationship in document["relationships"]:
-        assert relationship["spdxElementId"] in ids or relationship["spdxElementId"] == "SPDXRef-DOCUMENT"
+        assert (
+            relationship["spdxElementId"] in ids
+            or relationship["spdxElementId"] == "SPDXRef-DOCUMENT"
+        )
         assert relationship["relatedSpdxElement"] in ids
