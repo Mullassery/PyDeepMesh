@@ -1,6 +1,6 @@
 # Production Readiness Assessment: PyDeepMesh
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyDeepMesh
+**Repository:** https://github.com/Mullassery/PyDeepMesh
 **Assessment Date:** 2026-10-27T06:21:15Z
 **Assessment Type:** Read-only audit (no source code modifications)
 

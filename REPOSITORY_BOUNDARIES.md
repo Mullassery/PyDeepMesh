@@ -11,7 +11,7 @@ PyDeepMesh MUST NOT, at any time:
 
 - import, copy, vendor, or depend at runtime on source code from any sibling
   repository, including but not limited to:
-  `PyDependencyCheck`, `PyNetworkIntel`, `StatGuardian`, `TaskWire`/`CronMesh`,
+  `PyDependencyCheck`, `PyNetworkIntel`, `StatGuardian`, `PyTaskWireCheck`/`CronMesh`,
   `CodeAtlas`, `PyDBTGuard`, `PyBlastGuard`, `PyAirflowTester`, `PyTokenCalc`,
   `PyVectorHound`, `PyAgentHound`, `PyRoboSimulator`, `PyTerrainMap`,
   `PyTagManager`.

@@ -21,7 +21,7 @@ SIBLING_NAMES = [
     "PyDependencyCheck",
     "PyNetworkIntel",
     "StatGuardian",
-    "TaskWire",
+    "PyTaskWireCheck",
     "CronMesh",
     "CodeAtlas",
     "PyDBTGuard",
