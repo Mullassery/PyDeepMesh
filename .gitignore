@@ -28,4 +28,4 @@ pydeepmesh-out/
 
 # Unrelated, untracked directory present in the working tree at initialization.
 # It is not part of PyDeepMesh and must never be modified, imported, or committed.
-TaskWire/
+PyTaskWireCheck/

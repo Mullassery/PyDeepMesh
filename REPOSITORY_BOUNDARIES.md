@@ -67,7 +67,7 @@ python scripts/check_boundaries.py
 
 ## 4. Naming note
 
-The `TaskWire` directory observed under the working directory at project
+The `PyTaskWireCheck` directory (formerly checked out as `TaskWire`) observed under the working directory at project
 initialization is an unrelated, untracked directory that is **not** part of
 PyDeepMesh. It is excluded via `.gitignore` and is never read, imported, modified,
 or executed by PyDeepMesh. PyDeepMesh contains no code that references it.
