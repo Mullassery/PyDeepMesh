@@ -9,6 +9,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [0.2.0] - 2026-12-14
 
 ### Added
+- `pydeepmesh family [--json] [--inbox DIR] [--no-probe]`: which tools of the Data Pipeline
+  Reliability & Quality family are installed (versions, what each covers, and any found on
+  `PATH` that cannot run), which pipeline phases none of them covers, and each tool's newest
+  report in the findings inbox. Every PAIF report carries the same view under
+  `provenance.family` (`PAIF_FAMILY=0` leaves it out).
+- `REPOSITORY_BOUNDARIES.md` allows the family tool list (`src/pydeepmesh/_family.json`)
+  as interchange data; the reader (`family.py`) is PyDeepMesh's own code.
 - `audit` and `report --format paif`: vulnerabilities as `MESH.VULN.*` on
   `<ecosystem>.package:<name>`, `part_of` their project and downstream of the direct dependency
   that pulls them in; unchecked packages, provider errors and parser diagnostics are findings too.

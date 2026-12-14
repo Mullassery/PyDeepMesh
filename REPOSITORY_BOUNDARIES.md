@@ -41,6 +41,7 @@ PyDeepMesh's stable interchange surfaces are:
 | Software bill of materials | CycloneDX 1.5 JSON | Standard |
 | Dependency graph export | PyDeepMesh JSON graph | Versioned |
 | Pipeline findings (`audit --format paif`) | PAIF 1.0 JSON | Versioned |
+| Family scan (`family --json`) | `family-report/1` JSON | Versioned |
 
 A consumer may ingest these artifacts without importing PyDeepMesh internals, and
 without calling PyDeepMesh as a service. PyDeepMesh never requires a consumer to be
@@ -54,7 +55,16 @@ local quality suite. It fails the build if it finds:
 - references to sibling repository names in source, config, or build files
   (except this document, the boundary checker itself, tests that assert the
   checker works, and the vendored PAIF 1.0 schema, which is interchange data).
-  The PAIF writer is PyDeepMesh's own code (`report/paif_writer.py`), not a copy. Prose documentation (`.md`/`.rst`) is exempt: portfolio/bundle
+  The PAIF writer is PyDeepMesh's own code (`report/paif_writer.py`), not a copy.
+  The family tool list (`src/pydeepmesh/_family.json`) is also allowed: it is
+  data in the family's published registry format, listing the pipeline tools a
+  user may have installed (name, distribution, command, the phases each covers)
+  so that `pydeepmesh family` can report which are present and read their PAIF
+  reports from the findings inbox. The code that reads it (`family.py`) is
+  PyDeepMesh's own and names no other tool; it detects tools only through
+  installed-package metadata and `PATH`, imports nothing from them, and every
+  PyDeepMesh command works without the file. The file is refreshed by copying
+  the published registry, never by a script in this repository. Prose documentation (`.md`/`.rst`) is exempt: portfolio/bundle
   docs name sibling projects to describe positioning, which is not coupling;
 - local path dependencies (`file:` / `path =` pointing outside the repository)
   in `pyproject.toml`;

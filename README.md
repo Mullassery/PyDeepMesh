@@ -247,6 +247,31 @@ Full shipped/blocked/rejected detail: [`docs/internal/QUEUE_STATUS.md`](docs/int
 - [Security policy](SECURITY.md)
 - [Repository boundaries](REPOSITORY_BOUNDARIES.md)
 
+## Which family tools are here: `pydeepmesh family`
+
+PyDeepMesh is one of the 16 tools of the Data Pipeline Reliability & Quality family, which hand
+findings to each other as PAIF 1.0 files ([who owns what](https://github.com/Mullassery/PyTaskWireCheck/blob/main/docs/family/ownership.md)).
+`pydeepmesh family` shows, from what is on this machine:
+
+- which of the other tools are installed (in this Python environment, or on `PATH`), their
+  versions and what each one covers; a tool found on `PATH` that cannot run is reported as
+  broken, with the reason;
+- which pipeline phases none of the installed tools covers, and which tool would;
+- each tool's newest report in the findings inbox (`PAIF_OUTPUT_DIR`, or `--inbox DIR`):
+  when it ran, which command, and how many findings of each severity.
+
+```bash
+pydeepmesh family              # readable report
+pydeepmesh family --json       # family-report/1 JSON
+pydeepmesh family --no-probe   # do not run '<tool> --version' on the tools found
+```
+
+It exits 0, or 2 when `--inbox` names a directory that does not exist. Every PAIF report PyDeepMesh writes carries the
+same view, without running anything, under `provenance.family`; `PAIF_FAMILY=0` leaves it
+out.
+
+The tool list is a data file shipped with PyDeepMesh (`_family.json`); the code that reads it is PyDeepMesh's own and imports nothing from the other tools (see [REPOSITORY_BOUNDARIES.md](REPOSITORY_BOUNDARIES.md)).
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).

@@ -32,6 +32,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from pydeepmesh.family import provenance_summary
 from pydeepmesh.models.finding import AnalysisResult
 from pydeepmesh.report.paif_writer import SEVERITIES, PaifDocument
 from pydeepmesh.version import __version__
@@ -109,6 +110,9 @@ def build_paif(
         inputs=inputs,
         scope_key="deps:" + os.path.abspath(root),
     )
+    family = provenance_summary()
+    if family is not None:
+        doc.provenance["family"] = family
     nodes = {n["id"]: n for n in document.get("nodes", [])}
     projects = {
         nid: _project_resource(n, root) for nid, n in nodes.items() if n.get("kind") == "project"

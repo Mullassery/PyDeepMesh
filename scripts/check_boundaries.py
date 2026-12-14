@@ -99,6 +99,12 @@ ALLOWED_REFERENCES = {
     # it). Its description names the format's reference reader; it is data,
     # not code, and nothing imports or requires that project.
     Path("tests/schemas/paif-1.0.schema.json"),
+    # The family tool list, read by `pydeepmesh family` (src/pydeepmesh/family.py,
+    # PyDeepMesh's own code). It is interchange data in the published family
+    # registry format: the names of the tools a user may have installed, their
+    # distributions and commands. Nothing is imported from those tools, and
+    # PyDeepMesh works fully without them. See REPOSITORY_BOUNDARIES.md section 3.
+    Path("src/pydeepmesh/_family.json"),
 }
 
 

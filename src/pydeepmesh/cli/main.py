@@ -14,6 +14,7 @@ from pydeepmesh.advisories.registry import build_provider
 from pydeepmesh.api import audit_directory, scan_directory
 from pydeepmesh.config import Config
 from pydeepmesh.errors import ConfigError, PyDeepMeshError, SecurityError, UsageError
+from pydeepmesh.family import family_report, render_family_text
 from pydeepmesh.graph.algorithms import find_cycles, find_paths, reverse_dependencies
 from pydeepmesh.io import ensure_output_path
 from pydeepmesh.models.finding import AnalysisResult, Priority
@@ -120,6 +121,21 @@ def build_parser() -> argparse.ArgumentParser:
     report_parser.add_argument("--fail-on", choices=_FAIL_ORDER, default=None)
     report_parser.add_argument("--require-advisory", action="store_true")
     report_parser.set_defaults(func=_cmd_report)
+
+    family_parser = subparsers.add_parser(
+        "family",
+        help="show which family tools are installed, what they cover, and their latest reports",
+    )
+    family_parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    family_parser.add_argument(
+        "--inbox", metavar="DIR", help="findings inbox to read (default: PAIF_OUTPUT_DIR)"
+    )
+    family_parser.add_argument(
+        "--no-probe",
+        action="store_true",
+        help="do not run '<tool> --version' for tools found only on PATH",
+    )
+    family_parser.set_defaults(func=_cmd_family)
 
     advisories_parser = subparsers.add_parser("advisories", help="manage the advisory cache")
     advisory_sub = advisories_parser.add_subparsers(dest="advisory_command", required=True)
@@ -317,6 +333,14 @@ def _render_graph_terminal(result: ScanResult, payload: dict[str, object]) -> st
         for item in concentration_items:
             lines.append(f"  {item['dependent_count']:>4}  {item['package']}")
     return "\n".join(lines) + "\n"
+
+
+def _cmd_family(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    report = family_report(inbox=args.inbox, probe=not args.no_probe)
+    print(json.dumps(report, indent=2) if args.json else render_family_text(report), end="")
+    if args.json:
+        print()
+    return 0
 
 
 def _cmd_audit(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
