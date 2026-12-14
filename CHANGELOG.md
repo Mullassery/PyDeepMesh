@@ -6,13 +6,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
+## [0.2.0] - 2026-12-14
 
+### Added
+- `audit` and `report --format paif`: vulnerabilities as `MESH.VULN.*` on
+  `<ecosystem>.package:<name>`, `part_of` their project and downstream of the direct dependency
+  that pulls them in; unchecked packages, provider errors and parser diagnostics are findings too.
+  Part of the Data Pipeline Reliability & Quality family: findings are written as PAIF 1.0, the family's shared format, and with `PAIF_OUTPUT_DIR` set a copy goes to the family's inbox, where PyTaskWireCheck merges them.
 - SPDX 2.3 JSON SBOM export (`pydeepmesh sbom --format spdx`, `make_spdx()`)
   alongside the existing CycloneDX 1.5 output.
 
-### Changed
+### Fixed
+- Choosing `pypi` in a manual run of the publish workflow built the distributions and
+  published nothing; it now publishes.
+- An unreadable file in an offline advisory snapshot was skipped silently, so the audit looked
+  complete. The gap is shown in terminal and JSON output and reported as
+  `MESH.ADVISORY.INCOMPLETE`.
 
+### Changed
 - Renamed the project from DepMesh to **PyDeepMesh**: distribution name
   `pydeepmesh`, import package `pydeepmesh`, CLI command `pydeepmesh`,
   environment variables `PYDEEPMESH_*`, config `pydeepmesh.toml`, and cache
