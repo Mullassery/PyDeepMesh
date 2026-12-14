@@ -41,9 +41,7 @@ SELF_NAME = "PyDeepMesh"
 SEVERITY_ORDER = ("critical", "high", "medium", "low", "info")
 _DISABLED = frozenset({"0", "off", "false", "no"})
 _NOT_PRESENT = frozenset({"missing", "broken"})
-_VERSION = re.compile(
-    r"(?:^|[^0-9A-Za-z.])[vV]?(\d+\.\d+(?:\.\d+)?(?:[-.+]?[0-9A-Za-z.]+)?)"
-)
+_VERSION = re.compile(r"(?:^|[^0-9A-Za-z.])[vV]?(\d+\.\d+(?:\.\d+)?(?:[-.+]?[0-9A-Za-z.]+)?)")
 
 
 @dataclass(frozen=True)
@@ -66,22 +64,24 @@ def load_tool_list(path: Path | None = None) -> dict[str, Any]:
         data = json.loads(source.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise InputError(
-            f"the family tool list {source} is missing from this installation; "
-            "reinstall pydeepmesh"
+            f"the family tool list {source} is missing from this installation; reinstall pydeepmesh"
         ) from exc
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot read the family tool list {source}: {exc}") from exc
     issues = _tool_list_issues(data)
     if issues:
         raise InputError(f"the family tool list {source} is invalid: " + "; ".join(issues))
-    return data
+    tool_list: dict[str, Any] = data
+    return tool_list
 
 
 def _tool_list_issues(data: object) -> list[str]:
     if not isinstance(data, dict):
         return ["expected a JSON object"]
     issues = [
-        f"'{k}' is missing" for k in ("family", "registry_version", "phases", "tools") if k not in data
+        f"'{k}' is missing"
+        for k in ("family", "registry_version", "phases", "tools")
+        if k not in data
     ]
     known_phases = {p.get("id") for p in data.get("phases", ()) if isinstance(p, dict)}
     names: set[str] = set()
@@ -218,7 +218,9 @@ def latest_reports(inbox: Path, tool_list: Mapping[str, Any], now: _dt.datetime)
                 unreadable.append({"file": file.name, "reason": str(exc)})
                 continue
             if not isinstance(doc, dict) or "findings" not in doc:
-                unreadable.append({"file": file.name, "reason": "not a PAIF document (no 'findings')"})
+                unreadable.append(
+                    {"file": file.name, "reason": "not a PAIF document (no 'findings')"}
+                )
                 continue
             newest = _report_summary(doc, file, now)
             break
@@ -260,12 +262,19 @@ def family_report(
     phases = []
     for phase in tool_list["phases"]:
         covered = [r["name"] for r in here if phase["id"] in r["phases"]]
-        candidates = [r["name"] for r in rows if phase["id"] in r["phases"] and r["status"] in _NOT_PRESENT]
+        candidates = [
+            r["name"] for r in rows if phase["id"] in r["phases"] and r["status"] in _NOT_PRESENT
+        ]
         phases.append(
-            {**phase, "covered_by": covered, "status": "covered" if covered else "uncovered",
-             "would_cover": candidates}
+            {
+                **phase,
+                "covered_by": covered,
+                "status": "covered" if covered else "uncovered",
+                "would_cover": candidates,
+            }
         )
     directory = inbox or env.get("PAIF_OUTPUT_DIR")
+    inbox_view: dict[str, Any]
     if directory and not inbox and not os.path.lexists(directory):
         # Tools create PAIF_OUTPUT_DIR with their first report: nothing yet.
         inbox_view = {
@@ -372,8 +381,10 @@ def render_family_text(report: Mapping[str, Any]) -> str:
     if broken:
         lines += ["", f"Found but not working: {len(broken)}"]
         for row in broken:
-            lines += [f"  {row['name']:<{w}}  {row['path']}",
-                      f"  {pad}  {row['error']}; reinstall with: {row['install']}"]
+            lines += [
+                f"  {row['name']:<{w}}  {row['path']}",
+                f"  {pad}  {row['error']}; reinstall with: {row['install']}",
+            ]
     missing = [r for r in report["tools"] if r["status"] == "missing"]
     if missing:
         iw = max(len(r["install"]) for r in missing)
