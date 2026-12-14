@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydeepmesh.advisories.base import AdvisoryQuery
 from pydeepmesh.advisories.cache import Cache
+from pydeepmesh.advisories.matcher import MatchReport
 from pydeepmesh.advisories.registry import build_provider
 from pydeepmesh.api import audit_directory, scan_directory
 from pydeepmesh.config import Config
@@ -75,7 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser = subparsers.add_parser("audit", help="evaluate vulnerabilities and exposure")
     _add_scan_args(audit_parser)
     _add_advisory_args(audit_parser)
-    audit_parser.add_argument("--format", choices=["terminal", "json", "sarif"], default="terminal")
+    audit_parser.add_argument(
+        "--format",
+        choices=["terminal", "json", "sarif", "paif"],
+        default="terminal",
+        help="paif: PAIF 1.0 pipeline-findings JSON (schema-validated interchange format)",
+    )
     audit_parser.add_argument("--fail-on", choices=_FAIL_ORDER, default=None)
     audit_parser.add_argument(
         "--require-advisory",
@@ -108,7 +114,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_scan_args(report_parser)
     _add_advisory_args(report_parser)
-    report_parser.add_argument("--format", choices=["terminal", "json", "sarif"], default="json")
+    report_parser.add_argument(
+        "--format", choices=["terminal", "json", "sarif", "paif"], default="json"
+    )
     report_parser.add_argument("--fail-on", choices=_FAIL_ORDER, default=None)
     report_parser.add_argument("--require-advisory", action="store_true")
     report_parser.set_defaults(func=_cmd_report)
@@ -322,14 +330,41 @@ def _cmd_audit(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int
         text = render_json(document)
     elif args.format == "sarif":
         text = render_sarif(build_sarif(result, analysis))
+    elif args.format == "paif":
+        _emit_paif(args, result, analysis, match_report, output_root)
+        text = None
     else:
         text = render_terminal(result, analysis, match_report, color=_use_color(args))
-    _emit(text, args.output, output_root=output_root)
+    if text is not None:
+        _emit(text, args.output, output_root=output_root)
 
     if args.require_advisory and provider is not None and not provider.available:
         return EXIT_UNAVAILABLE
     fail_on = args.fail_on if args.fail_on is not None else config.fail_on
     return _fail_code(analysis, fail_on)
+
+
+def _emit_paif(
+    args: argparse.Namespace,
+    result: ScanResult,
+    analysis: AnalysisResult,
+    match_report: MatchReport,
+    output_root: Path,
+) -> None:
+    from pydeepmesh.report.paif import build_paif
+
+    document = build_report(result, analysis, match_report, _report_options(args))
+    inputs = [str(m.abs_path) for m in result.manifests]
+    doc = build_paif(document, analysis, command=["pydeepmesh", *sys.argv[1:]], inputs=inputs)
+    target = None
+    if args.output:
+        target = Path(args.output).expanduser()
+        target = target if target.is_absolute() else (output_root / target)
+        target = ensure_output_path(target, output_root)
+    try:
+        doc.write(str(target) if target else None)
+    except OSError as exc:
+        raise SecurityError(str(exc)) from exc
 
 
 def _cmd_image(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:

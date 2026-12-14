@@ -40,6 +40,9 @@ class ProviderResult:
     error: str | None = None
     source: str = ""
     queried_packages: int = 0
+    # Problems that did not stop the query but mean some advisories may be
+    # missing (e.g. an unreadable snapshot file). Reports must show them.
+    warnings: list[str] = field(default_factory=list)
 
     @classmethod
     def unavailable(cls, provider: str, error: str, *, source: str = "") -> ProviderResult:

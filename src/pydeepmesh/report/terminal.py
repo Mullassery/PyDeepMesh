@@ -53,6 +53,8 @@ def render_terminal(
         lines.append(f"Advisory source: {provider.provider} ({provider.source}) [{status}]")
         if provider.error:
             lines.append(paint(f"  advisory error: {provider.error}", _DIM))
+        for warning in provider.warnings:
+            lines.append(f"  advisory warning: {warning}")
 
     if analysis is not None:
         findings = analysis.sorted_findings()

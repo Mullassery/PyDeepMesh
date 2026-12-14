@@ -79,4 +79,5 @@ class SnapshotProvider(AdvisoryProvider):
             available=True,
             source=f"snapshot:{self.directory}",
             queried_packages=len(queries),
+            warnings=[f"advisory file not loaded: {error}" for error in self.load_errors],
         )

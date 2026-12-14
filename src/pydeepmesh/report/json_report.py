@@ -59,6 +59,7 @@ def build_report(
             "source": provider.source,
             "available": provider.available,
             "error": provider.error,
+            "warnings": list(provider.warnings),
             "queried_packages": provider.queried_packages,
             "advisories_returned": len(provider.advisories),
             "unavailable_packages": [

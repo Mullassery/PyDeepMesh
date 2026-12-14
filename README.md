@@ -109,16 +109,16 @@ pydeepmesh graph  <path>     # graph queries: paths, reverse-deps; --format html
 pydeepmesh audit  <path>     # vulnerability + exposure findings (offline by default)
 pydeepmesh image  <image>    # catalog packages in a container image via Syft
 pydeepmesh sbom   <path>     # emit a CycloneDX 1.5 or SPDX 2.3 SBOM
-pydeepmesh report <path>     # combined report: --format json|sarif|terminal
+pydeepmesh report <path>     # combined report: --format json|sarif|paif|terminal
 pydeepmesh advisories update # refresh the local advisory cache (explicit, online)
 ```
 
 Common options: `--output PATH`, `--offline/--online`,
 `--fail-on {critical,high,medium,low,never}`, `--config PATH`, `--verbose`,
 `--quiet`. `--format` depends on the command: `terminal`/`json` everywhere,
-`sarif` for `audit`/`report`, and `html` for `graph`.
+`sarif` and `paif` for `audit`/`report`, and `html` for `graph`.
 
-`--output` must stay inside the output root (default: the scanned project).
+`--output` must stay inside the output root (default: the current directory).
 To write elsewhere (for example `/tmp`), pass `--output-root DIR`; otherwise the
 command fails with a security error.
 
@@ -140,6 +140,24 @@ pydeepmesh sbom . --output sbom.cdx.json
 # Self-contained HTML graph view (no JavaScript, no network)
 pydeepmesh graph . --format html --output graph.html
 ```
+
+### Pipeline findings (PAIF)
+
+`audit --format paif` writes the audit as PAIF 1.0, a versioned JSON format
+for pipeline findings, so a PAIF reader can merge it with findings from other
+tools. Every outcome is a finding: vulnerabilities (`MESH.VULN.CONFIRMED` /
+`MESH.VULN.POTENTIAL`, at PyDeepMesh's priority), packages that could not be
+checked (`MESH.ADVISORY.UNAVAILABLE`, `MESH.ADVISORY.INCOMPLETE`), and parser
+diagnostics (`MESH.DIAGNOSTIC.*`). Packages are `<ecosystem>.package:<name>`
+(`pypi.package:requests`), part of their project (`python.project:<name>`).
+
+```bash
+pydeepmesh audit . --online --format paif --output deps.paif.json
+```
+
+`TRACEPARENT` joins the document to a caller's trace; with `PAIF_OUTPUT_DIR`
+set a copy also goes to that directory. The `--fail-on` gate is unchanged: it
+counts vulnerability findings only.
 
 ### Exit codes
 

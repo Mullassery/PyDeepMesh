@@ -94,6 +94,11 @@ ALLOWED_REFERENCES = {
     Path("SUPPORT_MATRIX.md"),
     Path("tests/security/test_repository_boundaries.py"),
     Path(".gitignore"),
+    # The PAIF 1.0 interchange schema, vendored verbatim so tests can validate
+    # PyDeepMesh's PAIF output (like the SARIF and CycloneDX schemas beside
+    # it). Its description names the format's reference reader; it is data,
+    # not code, and nothing imports or requires that project.
+    Path("tests/schemas/paif-1.0.schema.json"),
 }
 
 
