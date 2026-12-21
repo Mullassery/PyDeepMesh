@@ -56,7 +56,9 @@ class RequirementsParser(Parser):
                     line, path, rel_path, line_no, manifest, max_bytes, root, depth, seen
                 )
                 continue
-            self._handle_requirement(_strip_comment(line), rel_path, line_no, manifest)
+            self._handle_requirement(
+                _strip_requirement_options(_strip_comment(line)), rel_path, line_no, manifest
+            )
 
     def _handle_option(
         self,
@@ -239,6 +241,22 @@ def _logical_lines(text: str) -> list[tuple[int, str]]:
     if buffer:
         result.append((start_line, buffer))
     return result
+
+
+# pip's per-requirement options (``--hash`` above all, which every hash-pinned
+# lock file carries) follow the requirement on the same logical line. They are
+# not part of the PEP 508 string, so ``Requirement()`` rejects the whole line
+# unless they are removed first.
+_PER_REQUIREMENT_OPTION = re.compile(
+    r"\s+(?:--hash|--global-option|--install-option|--config-settings|-C)(?:[=\s]|$)"
+)
+
+
+def _strip_requirement_options(line: str) -> str:
+    match = _PER_REQUIREMENT_OPTION.search(line)
+    if match:
+        return line[: match.start()].strip()
+    return line
 
 
 def _strip_comment(line: str) -> str:
