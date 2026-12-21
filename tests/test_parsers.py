@@ -163,3 +163,29 @@ def test_scan_is_deterministic() -> None:
 def test_every_fixture_has_a_project_root(fixture: str) -> None:
     result = scan_fixture(fixture)
     assert result.graph.project_nodes
+
+
+def test_hash_pinned_requirements_are_parsed(tmp_path) -> None:
+    """Lines carrying ``--hash`` (pip-compile --generate-hashes) must not be dropped."""
+    from pydeepmesh.config import Config
+    from pydeepmesh.pipeline import scan
+
+    sha = "sha256:" + "a" * 64
+    (tmp_path / "requirements.txt").write_text(
+        f"requests==2.31.0 \\\n    --hash={sha} \\\n    --hash={sha}\n"
+        f"urllib3==1.26.5 --hash={sha}  # via requests\n"
+        f'pyyaml==6.0.1 ; python_version >= "3.8" --hash {sha}\n'
+        "flask==2.3.0\n"
+    )
+    result = scan(tmp_path, Config())
+    for name, version in [
+        ("requests", "2.31.0"),
+        ("urllib3", "1.26.5"),
+        ("pyyaml", "6.0.1"),
+        ("flask", "2.3.0"),
+    ]:
+        node = _node(result.graph, Ecosystem.PYPI, name, version)
+        assert node is not None, name
+        assert node.resolution is ResolutionStatus.RESOLVED
+    codes = {d.code for d in result.parse_diagnostics}
+    assert "requirements.unparseable" not in codes
