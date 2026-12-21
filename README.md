@@ -3,7 +3,19 @@
 **Deterministic, extensible dependency-graph, vulnerability, and attack-surface
 intelligence for Python, Rust, Node.js, and container projects.**
 
-[![PyPI](https://img.shields.io/pypi/v/pydeepmesh.svg)](https://pypi.org/project/pydeepmesh/)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/pydeepmesh?logo=pypi&logoColor=white)](https://pypi.org/project/pydeepmesh/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pydeepmesh?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pydeepmesh)
+[![Python Versions](https://img.shields.io/pypi/pyversions/pydeepmesh?logo=python&logoColor=white)](https://pypi.org/project/pydeepmesh/)
+[![License](https://img.shields.io/github/license/Mullassery/PyDeepMesh)](https://github.com/Mullassery/PyDeepMesh/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyDeepMesh/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyDeepMesh/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyDeepMesh?style=social)](https://github.com/Mullassery/PyDeepMesh/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyDeepMesh?style=social)](https://github.com/Mullassery/PyDeepMesh/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyDeepMesh)](https://github.com/Mullassery/PyDeepMesh/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyDeepMesh)](https://github.com/Mullassery/PyDeepMesh/issues)
+<!-- badges:end -->
 
 PyDeepMesh statically parses the dependency metadata already in your repository
 (manifests, lockfiles, Dockerfiles, Compose files), normalizes it into a single
