@@ -91,6 +91,20 @@ print(len(result.components), result.graph.nodes)
 Syft is never vendored; a missing binary raises `SyftUnavailable` instead of
 pretending the image has no packages.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Reading lock files | **Well** | Python tests with sample files | Unusual Poetry, pnpm and Cargo workspaces |
+| Dependency graph, version matching, risk | **Well** | Python tests with known answers | No known gap |
+| JSON, SARIF, CycloneDX and SPDX | **Well** | Python tests | No known gap |
+| Vulnerabilities from OSV | **Partly** | Saved replies | The live service |
+| Container images with Syft | **Partly** | Saved Syft output | A real image |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 Requires Python 3.10+.
