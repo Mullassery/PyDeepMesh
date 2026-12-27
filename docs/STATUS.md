@@ -1,6 +1,6 @@
 # Project status
 
-**Version:** 0.1.0 (alpha) · **Updated:** 2026-10-19
+**Version:** 0.2.0 (alpha) · **Updated:** 2026-10-19
 
 ## Working today
 
@@ -23,7 +23,7 @@
 | No official GitHub Action | CI use requires a manual step (SARIF exists) | Planned |
 | Reachability is graph-based, not runtime exploitability | Potential false confidence if misread | Documented limitation |
 | `yarn.lock` and Cargo workspaces partially supported | Some transitive coverage missing | Partial |
-| PyPI license metadata is `None` | License scanners/trust signals | Open |
+| PyPI license metadata | License scanners/trust signals | Resolved (`Apache-2.0`) |
 | Alpha maturity | CLI/output schema may change | By design |
 
 ## Not a goal
