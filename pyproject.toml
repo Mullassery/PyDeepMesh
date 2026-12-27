@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "PyDeepMesh Contributors" }]
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 keywords = ["dependency-graph", "sbom", "vulnerability", "osv", "cyclonedx", "sarif", "security"]
 classifiers = [
   "Development Status :: 3 - Alpha",
